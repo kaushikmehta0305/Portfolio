@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>kaushik@mehta:~$ portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #33ff00;
+    --amber: #ffb000;
+    --muted: #1f521f;
+    --red: #ff3333;
+    --bg: #0a0a0a;
+    --dim: #0d1f0d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--green);
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* CRT scanlines overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0, 0, 0, 0.15) 2px,
+      rgba(0, 0, 0, 0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* Phosphor glow on text */
+  .glow { text-shadow: 0 0 5px rgba(51, 255, 0, 0.6), 0 0 10px rgba(51, 255, 0, 0.3); }
+  .amber-glow { color: var(--amber); text-shadow: 0 0 5px rgba(255, 176, 0, 0.6); }
+  .dim-text { color: var(--muted); }
+  .red-text { color: var(--red); text-shadow: 0 0 5px rgba(255, 51, 51, 0.5); }
+
+  /* Layout */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+
+  /* Nav */
+  nav {
+    border-bottom: 1px solid var(--muted);
+    padding: 12px 0;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+
+  nav .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .nav-brand {
+    font-size: 13px;
+    color: var(--green);
+  }
+
+  .nav-brand span { color: var(--amber); }
+
+  .nav-links { display: flex; gap: 24px; }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    transition: color 0.1s;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .nav-links a:hover { color: var(--green); }
+
+  /* Sections */
+  section { padding: 60px 0; border-bottom: 1px dashed var(--muted); }
+
+  .section-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 8px;
+  }
+
+  .section-title {
+    font-size: 22px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 32px;
+    color: var(--green);
+  }
+
+  /* Hero */
+  #hero {
+    padding: 80px 0 60px;
+    border-bottom: 1px dashed var(--muted);
+  }
+
+  .ascii-art {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    line-height: 1.2;
+    color: var(--muted);
+    margin-bottom: 32px;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .hero-prompt {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .hero-name {
+    font-size: 36px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+
+  .hero-role {
+    font-size: 16px;
+    color: var(--amber);
+    margin-bottom: 8px;
+  }
+
+  .hero-tagline {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 40px;
+    max-width: 580px;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 10px;
+    height: 18px;
+    background: var(--green);
+    vertical-align: middle;
+    animation: blink 1s step-end infinite;
+    box-shadow: 0 0 6px rgba(51, 255, 0, 0.8);
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .btn-row { display: flex; gap: 16px; flex-wrap: wrap; }
+
+  .btn {
+    display: inline-block;
+    padding: 8px 20px;
+    border: 1px solid var(--green);
+    color: var(--green);
+    text-decoration: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    transition: all 0.1s;
+    cursor: pointer;
+    background: transparent;
+  }
+
+  .btn:hover {
+    background: var(--green);
+    color: #000;
+  }
+
+  .btn-amber {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+
+  .btn-amber:hover {
+    background: var(--amber);
+    color: #000;
+  }
+
+  /* Status bar */
+  .status-bar {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 40px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .status-ok { color: var(--green); }
+  .status-warn { color: var(--amber); }
+
+  /* About */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  @media (max-width: 600px) {
+    .about-grid { grid-template-columns: 1fr; }
+  }
+
+  .pane {
+    border: 1px solid var(--muted);
+    padding: 20px;
+  }
+
+  .pane-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    border-bottom: 1px dashed var(--muted);
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+  }
+
+  .pane-title::before { content: '+-- '; }
+  .pane-title::after { content: ' --+'; }
+
+  p { margin-bottom: 12px; line-height: 1.7; font-size: 13px; }
+
+  /* Progress bars */
+  .skill-bar { margin-bottom: 12px; }
+  .skill-label {
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .skill-label span:last-child { color: var(--muted); }
+
+  .bar-track {
+    height: 14px;
+    background: var(--dim);
+    border: 1px solid var(--muted);
+    position: relative;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: var(--green);
+    box-shadow: 0 0 6px rgba(51, 255, 0, 0.4);
+    transition: width 1.2s ease;
+  }
+
+  .bar-fill.amber { background: var(--amber); box-shadow: 0 0 6px rgba(255, 176, 0, 0.4); }
+  .bar-fill.dim-bar { background: var(--muted); box-shadow: none; }
+
+  .bar-text {
+    position: absolute;
+    top: 0; left: 6px;
+    font-size: 10px;
+    line-height: 14px;
+    color: #000;
+    font-weight: 700;
+    mix-blend-mode: difference;
+    pointer-events: none;
+  }
+
+  /* Projects */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+  }
+
+  .project-card {
+    border: 1px solid var(--muted);
+    padding: 20px;
+    transition: border-color 0.15s;
+  }
+
+  .project-card:hover { border-color: var(--green); }
+
+  .project-id {
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .project-name {
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+    color: var(--green);
+  }
+
+  .project-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    line-height: 1.6;
+  }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+
+  .tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    border: 1px solid var(--muted);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .project-link {
+    font-size: 11px;
+    color: var(--amber);
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .project-link:hover { text-decoration: underline; }
+
+  /* Timeline */
+  .timeline { position: relative; }
+
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 24px;
+    margin-bottom: 32px;
+    position: relative;
+  }
+
+  @media (max-width: 540px) {
+    .timeline-item { grid-template-columns: 1fr; gap: 8px; }
+  }
+
+  .timeline-date {
+    font-size: 11px;
+    color: var(--muted);
+    padding-top: 2px;
+    text-align: right;
+  }
+
+  @media (max-width: 540px) {
+    .timeline-date { text-align: left; }
+  }
+
+  .timeline-content { border-left: 2px solid var(--muted); padding-left: 20px; }
+
+  .timeline-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--green);
+    margin-bottom: 4px;
+  }
+
+  .timeline-sub {
+    font-size: 12px;
+    color: var(--amber);
+    margin-bottom: 8px;
+  }
+
+  .timeline-body {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* Contact */
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  @media (max-width: 600px) {
+    .contact-grid { grid-template-columns: 1fr; }
+  }
+
+  .contact-item {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    align-items: flex-start;
+  }
+
+  .contact-icon {
+    color: var(--muted);
+    font-size: 13px;
+    min-width: 20px;
+    padding-top: 2px;
+  }
+
+  .contact-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .contact-value {
+    font-size: 13px;
+    color: var(--green);
+  }
+
+  .contact-value a {
+    color: var(--green);
+    text-decoration: none;
+  }
+
+  .contact-value a:hover { text-decoration: underline; }
+
+  /* Terminal prompt block */
+  .prompt-block {
+    background: var(--dim);
+    border: 1px solid var(--muted);
+    padding: 16px 20px;
+    margin-top: 16px;
+    font-size: 13px;
+  }
+
+  .prompt-line { margin-bottom: 8px; }
+  .prompt-line:last-child { margin-bottom: 0; }
+  .prompt-ps1 { color: var(--amber); }
+
+  /* Footer */
+  footer {
+    padding: 32px 0;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* Glitch hover */
+  .glitch {
+    position: relative;
+    display: inline-block;
+  }
+
+  .glitch:hover {
+    animation: glitch 0.3s linear;
+  }
+
+  @keyframes glitch {
+    0% { transform: translate(0); }
+    20% { transform: translate(-2px, 1px); }
+    40% { transform: translate(2px, -1px); }
+    60% { transform: translate(-1px, 2px); }
+    80% { transform: translate(1px, -2px); }
+    100% { transform: translate(0); }
+  }
+
+  /* Divider */
+  .divider {
+    color: var(--muted);
+    font-size: 11px;
+    margin: 24px 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  /* Typing animation */
+  @keyframes typing {
+    from { width: 0; }
+    to { width: 100%; }
+  }
+
+  .typed {
+    overflow: hidden;
+    white-space: nowrap;
+    animation: typing 1.5s steps(30, end) forwards;
+    width: 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="container">
+    <div class="nav-brand">
+      <span class="amber-glow">kaushik</span>@mehta:~$
+    </div>
+    <div class="nav-links">
+      <a href="#about">./about</a>
+      <a href="#skills">./skills</a>
+      <a href="#projects">./projects</a>
+      <a href="#journey">./journey</a>
+      <a href="#contact">./contact</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="container">
+    <div class="ascii-art">
+ ██╗  ██╗ █████╗ ██╗   ██╗███████╗██╗  ██╗██╗██╗  ██╗
+ ██║ ██╔╝██╔══██╗██║   ██║██╔════╝██║  ██║██║██║ ██╔╝
+ █████╔╝ ███████║██║   ██║███████╗███████║██║█████╔╝ 
+ ██╔═██╗ ██╔══██║██║   ██║╚════██║██╔══██║██║██╔═██╗ 
+ ██║  ██╗██║  ██║╚██████╔╝███████║██║  ██║██║██║  ██╗
+ ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═╝</div>
+
+    <div class="hero-prompt dim-text">// INITIALIZING PORTFOLIO v1.0.0</div>
+    <div class="hero-name glow glitch">Kaushik Anil Mehta</div>
+    <div class="hero-role">&#x25B6; Software Developer &nbsp;|&nbsp; Aspiring Cloud &amp; Security Engineer</div>
+    <div class="hero-tagline dim-text">
+      Building solid foundations in software, with eyes on the horizon of cloud infrastructure and cybersecurity. Writing clean code. Breaking things to understand them. <span class="cursor"></span>
+    </div>
+
+    <div class="btn-row">
+      <a href="https://github.com/kaushikmehta0305" target="_blank" class="btn">[ GITHUB ]</a>
+      <a href="#contact" class="btn btn-amber">[ CONTACT ]</a>
+      <a href="#projects" class="btn">[ VIEW WORK ]</a>
+    </div>
+
+    <div class="status-bar">
+      <span>[<span class="status-ok">OK</span>] system online</span>
+      <span>[<span class="status-ok">OK</span>] open to opportunities</span>
+      <span>[<span class="status-warn">--</span>] learning cloud &amp; security</span>
+      <span>[<span class="status-ok">OK</span>] located: india</span>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="section-label">// section 01</div>
+    <div class="section-title glow">WHOAMI</div>
+
+    <div class="about-grid">
+      <div class="pane">
+        <div class="pane-title">PROFILE</div>
+        <p>I'm a software developer with a methodical mindset and a deep curiosity for how systems work at every layer of the stack.</p>
+        <p>Currently building real-world experience in software development while actively expanding into cloud infrastructure and cybersecurity — two domains I see as the natural evolution of a developer's skillset.</p>
+        <p>I believe in writing code that's readable, systems that are resilient, and security that's baked in from day one.</p>
+      </div>
+
+      <div class="pane">
+        <div class="pane-title">INTERESTS</div>
+        <p class="dim-text">$ cat interests.txt</p>
+        <p>&#x25B6; <span class="amber-glow">Cloud Infrastructure</span> — Architecting scalable, fault-tolerant systems on platforms like AWS and GCP.</p>
+        <p>&#x25B6; <span class="amber-glow">Cybersecurity</span> — Threat modeling, secure system design, and eventually red/blue team operations.</p>
+        <p>&#x25B6; <span class="amber-glow">Backend Engineering</span> — APIs, databases, distributed systems, and server-side logic.</p>
+        <p>&#x25B6; <span class="amber-glow">Open Source</span> — Contributing and building tools that others can use and build upon.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="container">
+    <div class="section-label">// section 02</div>
+    <div class="section-title glow">SKILL_MATRIX</div>
+
+    <div class="about-grid">
+      <div class="pane">
+        <div class="pane-title">LANGUAGES</div>
+
+        <div class="skill-bar">
+          <div class="skill-label"><span>Python</span><span>[||||||||||||..] 85%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:85%"><span class="bar-text">python</span></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-label"><span>JavaScript</span><span>[|||||||||||...] 78%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:78%"><span class="bar-text">javascript</span></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-label"><span>Java</span><span>[||||||||||....] 70%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:70%"><span class="bar-text">java</span></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-label"><span>C / C++</span><span>[|||||||||.....] 65%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:65%"><span class="bar-text">c/c++</span></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-label"><span>Bash / Shell</span><span>[||||||||......] 60%</span></div>
+          <div class="bar-track"><div class="bar-fill amber" style="width:60%"><span class="bar-text">bash</span></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-label"><span>SQL</span><span>[|||||||||||...] 75%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:75%"><span class="bar-text">sql</span></div></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="pane" style="margin-bottom:20px">
+          <div class="pane-title">TOOLS & FRAMEWORKS</div>
+
+          <div class="skill-bar">
+            <div class="skill-label"><span>React / Node.js</span><span>[||||||||||....] 72%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:72%"></div></div>
+          </div>
+          <div class="skill-bar">
+            <div class="skill-label"><span>Git / GitHub</span><span>[||||||||||||..] 85%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:85%"></div></div>
+          </div>
+          <div class="skill-bar">
+            <div class="skill-label"><span>Docker</span><span>[|||||||.......] 50%</span></div>
+            <div class="bar-track"><div class="bar-fill amber" style="width:50%"></div></div>
+          </div>
+          <div class="skill-bar">
+            <div class="skill-label"><span>Linux / CLI</span><span>[||||||||||||..] 82%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:82%"></div></div>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane-title">LEARNING NOW</div>
+          <div class="skill-bar">
+            <div class="skill-label"><span>AWS / Cloud</span><span>[|||||.........] 35%</span></div>
+            <div class="bar-track"><div class="bar-fill dim-bar" style="width:35%"></div></div>
+          </div>
+          <div class="skill-bar">
+            <div class="skill-label"><span>Cybersecurity</span><span>[||||..........] 30%</span></div>
+            <div class="bar-track"><div class="bar-fill dim-bar" style="width:30%"></div></div>
+          </div>
+          <div class="skill-bar">
+            <div class="skill-label"><span>Kubernetes</span><span>[|||...........] 20%</span></div>
+            <div class="bar-track"><div class="bar-fill dim-bar" style="width:20%"></div></div>
+          </div>
+          <p style="margin-top:12px; font-size:11px; color:var(--muted)">// actively loading these modules...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="container">
+    <div class="section-label">// section 03</div>
+    <div class="section-title glow">PROJECT_LOG</div>
+
+    <div class="projects-grid">
+
+      <div class="project-card">
+        <div class="project-id">PID-001 &nbsp;|&nbsp; <span class="status-ok">ACTIVE</span></div>
+        <div class="project-name">Portfolio Terminal</div>
+        <div class="project-desc">This very site. A terminal-aesthetic developer portfolio with CRT effects, phosphor glow, and ASCII art. Built to stand out.</div>
+        <div class="tag-row">
+          <span class="tag">HTML</span>
+          <span class="tag">CSS</span>
+          <span class="tag">JavaScript</span>
+        </div>
+        <a href="https://github.com/kaushikmehta0305" target="_blank" class="project-link">&#x25B6; github.com/kaushikmehta0305</a>
+      </div>
+
+      <div class="project-card">
+        <div class="project-id">PID-002 &nbsp;|&nbsp; <span class="status-warn">BUILD</span></div>
+        <div class="project-name">Cloud Security Lab</div>
+        <div class="project-desc">A personal homelab for practicing cloud deployments, IAM policies, and security configurations on AWS free tier.</div>
+        <div class="tag-row">
+          <span class="tag">AWS</span>
+          <span class="tag">Terraform</span>
+          <span class="tag">Security</span>
+        </div>
+        <a href="https://github.com/kaushikmehta0305" target="_blank" class="project-link">&#x25B6; view on github</a>
+      </div>
+
+      <div class="project-card">
+        <div class="project-id">PID-003 &nbsp;|&nbsp; <span class="status-ok">DONE</span></div>
+        <div class="project-name">CLI Task Manager</div>
+        <div class="project-desc">A command-line task management tool built in Python with local file persistence, tagging, and priority queues.</div>
+        <div class="tag-row">
+          <span class="tag">Python</span>
+          <span class="tag">CLI</span>
+          <span class="tag">SQLite</span>
+        </div>
+        <a href="https://github.com/kaushikmehta0305" target="_blank" class="project-link">&#x25B6; view on github</a>
+      </div>
+
+      <div class="project-card">
+        <div class="project-id">PID-004 &nbsp;|&nbsp; <span class="status-warn">WIP</span></div>
+        <div class="project-name">Network Scanner</div>
+        <div class="project-desc">A Python-based local network scanner that maps active devices, open ports, and basic service fingerprinting.</div>
+        <div class="tag-row">
+          <span class="tag">Python</span>
+          <span class="tag">Networking</span>
+          <span class="tag">Security</span>
+        </div>
+        <a href="https://github.com/kaushikmehta0305" target="_blank" class="project-link">&#x25B6; view on github</a>
+      </div>
+
+    </div>
+
+    <div style="margin-top:28px; font-size:12px; color:var(--muted)">
+      // more projects at: <a href="https://github.com/kaushikmehta0305" target="_blank" style="color:var(--amber); text-decoration:none">github.com/kaushikmehta0305</a>
+    </div>
+  </div>
+</section>
+
+<!-- JOURNEY -->
+<section id="journey">
+  <div class="container">
+    <div class="section-label">// section 04</div>
+    <div class="section-title glow">SYS_LOG --journey</div>
+
+    <div class="timeline">
+
+      <div class="timeline-item">
+        <div class="timeline-date dim-text">2025 — PRESENT</div>
+        <div class="timeline-content">
+          <div class="timeline-title">Software Developer</div>
+          <div class="timeline-sub">Building &amp; Shipping</div>
+          <div class="timeline-body">Actively developing projects, expanding skillset, and laying the groundwork for a career in cloud infrastructure and cybersecurity.</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-date dim-text">2024</div>
+        <div class="timeline-content">
+          <div class="timeline-title">CS Fundamentals Deep-Dive</div>
+          <div class="timeline-sub">Data Structures · Algorithms · Networks</div>
+          <div class="timeline-body">Solidified core CS fundamentals. Focused on networking, operating systems, and system design — all critical for the cloud/security path ahead.</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-date dim-text">2023</div>
+        <div class="timeline-content">
+          <div class="timeline-title">First Real Projects</div>
+          <div class="timeline-sub">Python · Web · Databases</div>
+          <div class="timeline-body">Moved from tutorials to building real things. Developed command-line tools, REST APIs, and first web apps with persistent storage.</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-date dim-text">2022 — 2023</div>
+        <div class="timeline-content">
+          <div class="timeline-title">Hello, World.</div>
+          <div class="timeline-sub">First Commit</div>
+          <div class="timeline-body">Wrote first lines of code. Discovered that understanding how things work at the system level is more interesting than any abstraction on top of it.</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-date dim-text">NEAR FUTURE</div>
+        <div class="timeline-content">
+          <div class="timeline-title">Cloud + Security Certs</div>
+          <div class="timeline-sub amber-glow">AWS-CLF / SAA · CompTIA Security+</div>
+          <div class="timeline-body">Target: AWS Certified Cloud Practitioner and Solutions Architect. CompTIA Security+ to formalize cybersecurity fundamentals. Both on the roadmap.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="section-label">// section 05</div>
+    <div class="section-title glow">ESTABLISH_CONNECTION</div>
+
+    <div class="contact-grid">
+      <div>
+        <div class="contact-item">
+          <div class="contact-icon">$&gt;</div>
+          <div>
+            <div class="contact-label">GitHub</div>
+            <div class="contact-value"><a href="https://github.com/kaushikmehta0305" target="_blank">github.com/kaushikmehta0305</a></div>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-icon">$&gt;</div>
+          <div>
+            <div class="contact-label">Location</div>
+            <div class="contact-value">India</div>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-icon">$&gt;</div>
+          <div>
+            <div class="contact-label">Status</div>
+            <div class="contact-value"><span class="status-ok">[OPEN]</span> to internships &amp; opportunities</div>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-icon">$&gt;</div>
+          <div>
+            <div class="contact-label">Domains</div>
+            <div class="contact-value">software &nbsp;/&nbsp; cloud &nbsp;/&nbsp; security</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="prompt-block">
+          <div class="prompt-line"><span class="prompt-ps1">kaushik@mehta:~$</span> echo "Looking for:"</div>
+          <div class="prompt-line dim-text">&gt; internships in software / cloud / security</div>
+          <div class="prompt-line dim-text">&gt; collaborative open source projects</div>
+          <div class="prompt-line dim-text">&gt; mentors in cloud &amp; infosec</div>
+          <div class="prompt-line dim-text">&gt; interesting problems to solve</div>
+          <br>
+          <div class="prompt-line"><span class="prompt-ps1">kaushik@mehta:~$</span> ping me <span class="cursor" style="width:8px;height:14px;"></span></div>
+        </div>
+
+        <div style="margin-top:20px">
+          <a href="https://github.com/kaushikmehta0305" target="_blank" class="btn">[ GITHUB PROFILE ]</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div class="container">
+  <footer>
+    <span class="dim-text">kaushik@mehta:~$ <span class="amber-glow">exit 0</span></span>
+    <span class="dim-text">// built with ♥ &amp; too much coffee &nbsp;|&nbsp; 2025</span>
+    <span class="dim-text">[<span class="status-ok">OK</span>] process terminated cleanly</span>
+  </footer>
+</div>
+
+</body>
+</html>
